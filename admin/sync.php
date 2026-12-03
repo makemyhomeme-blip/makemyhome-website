@@ -14,7 +14,7 @@ $isCli = (php_sapi_name() === 'cli');
 // da bane IP pa se admin lozinka ne moze procitati da bi se sync pokrenuo.
 // Bezbjednost: token samo POVLACI vec komitovan kod sa FIKSNOG repo-a i grane
 // (dolje $repo/$branch); ne moze ubaciti proizvoljan sadrzaj niti izvrsiti kod.
-define('MMH_DEPLOY_TOKEN', '58a51c2e80e100fa2f0b022c29b87f10d2e3c8ad');
+define('MMH_DEPLOY_TOKEN', '448c734d4aae2d7e5c37ae94b728f6fc6355d8ba');
 
 if (!$isCli) {
     $token   = (string)($_GET['token'] ?? $_POST['token'] ?? '');

@@ -15,7 +15,7 @@
  */
 if (php_sapi_name() !== 'cli') {
     $token = (string) ($_GET['token'] ?? '');
-    if (!hash_equals('58a51c2e80e100fa2f0b022c29b87f10d2e3c8ad', $token)) {
+    if (!hash_equals('448c734d4aae2d7e5c37ae94b728f6fc6355d8ba', $token)) {
         require_once __DIR__ . '/sesija.php';
         if (empty($_SESSION['admin_logged'])) { http_response_code(403); die('403 – samo admin.'); }
     }

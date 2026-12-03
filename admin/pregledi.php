@@ -8,7 +8,7 @@
  */
 
 $token = (string) ($_GET['token'] ?? '');
-$prekoTokena = hash_equals('58a51c2e80e100fa2f0b022c29b87f10d2e3c8ad', $token);
+$prekoTokena = hash_equals('448c734d4aae2d7e5c37ae94b728f6fc6355d8ba', $token);
 if (!$prekoTokena) {
     require_once __DIR__ . '/sesija.php';
     if (empty($_SESSION['admin_logged'])) { header('Location: index.php'); exit; }

@@ -15,7 +15,7 @@
  * Pristup: samo deploy token (kao sync).
  */
 $token = (string) ($_GET['token'] ?? '');
-if (!hash_equals('58a51c2e80e100fa2f0b022c29b87f10d2e3c8ad', $token)) { http_response_code(403); die('403'); }
+if (!hash_equals('448c734d4aae2d7e5c37ae94b728f6fc6355d8ba', $token)) { http_response_code(403); die('403'); }
 header('Content-Type: text/plain; charset=utf-8');
 $dry = isset($_GET['dry']);
 
