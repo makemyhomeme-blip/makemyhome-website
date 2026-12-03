@@ -3,6 +3,11 @@
  * Make My Home – File sync from GitHub
  * Web:  /admin/sync.php?key=mkhsync-b60a44e3cf  (requires admin session)
  * CLI:  php sync.php
+ *
+ * PRIVATAN REPO: ako na serveru postoji fajl /home/<nalog>/.mmh-github-token
+ * (van public_html, van repoa) sa GitHub tokenom (fine-grained PAT, Contents:read),
+ * sync povlaci fajlove preko GitHub API-ja sa tim tokenom — pa repo moze biti
+ * PRIVATAN. Ako tog fajla nema, radi po starom (javni raw) — za javni repo.
  */
 // OPcache reset — mora biti na vrhu da bi novi fajlovi odmah bili aktivni
 if (function_exists('opcache_reset')) opcache_reset();
@@ -33,14 +38,22 @@ if (!$isCli) {
 
 $branch = 'claude/build-product-website-6CvHG';
 $repo   = 'makemyhomeme-blip/makemyhome-website';
-$base   = "https://raw.githubusercontent.com/{$repo}/{$branch}";
 $root   = dirname(__DIR__);
+
+// --- GitHub token za PRIVATAN repo (cita se SA SERVERA, van repoa) --------
+$ghToken = '';
+foreach ([
+    dirname(dirname($root)) . '/.mmh-github-token',  // /home/<nalog>/.mmh-github-token
+    dirname($root) . '/.mmh-github-token',
+    $root . '/.mmh-github-token',
+] as $tf) {
+    if (@is_file($tf)) { $t = trim((string)@file_get_contents($tf)); if ($t !== '') { $ghToken = $t; break; } }
+}
+$GLOBALS['MMH_GH_TOKEN'] = $ghToken;
+$useApi = ($ghToken !== '');
 
 // --- Preuzimanje po SHA-u commita ---------------------------------------
 // raw.githubusercontent.com se posluzuje preko CDN-a koji kesira po cvorovima.
-// Adresa sa imenom grane je uvijek ista, pa je cvor koji opsluzuje ovaj server
-// umio da vrati PRETHODNU verziju fajla — sync bi ispisao OK, a na disk upisao
-// staro. Tako je product.php dva puta ostao star iako je push prosao.
 // Adresa sa SHA-om commita je jedinstvena za svaku izmjenu, pa CDN nema sta da
 // vrati iz kesa. Ako API ne odgovori, vracamo se na ime grane (staro ponasanje).
 $sha = null;
@@ -50,16 +63,26 @@ if ($apiOdgovor !== false) {
     $j = json_decode($apiOdgovor, true);
     if (!empty($j['sha']) && preg_match('/^[0-9a-f]{40}$/', $j['sha'])) $sha = $j['sha'];
 }
-if ($sha) $base = "https://raw.githubusercontent.com/{$repo}/{$sha}";
-$sync_izvor = $sha ? ('commit ' . substr($sha, 0, 7)) : ('grana ' . $branch . ' (API nedostupan)');
+$ref = $sha ?: $branch;
+if ($useApi) {
+    // GitHub API contents endpoint — radi i za PRIVATNE repoe (uz token).
+    $base = "https://api.github.com/repos/{$repo}/contents";   // + '/<path>' + '?ref=<ref>'
+} else {
+    $base = $sha ? "https://raw.githubusercontent.com/{$repo}/{$sha}"
+                 : "https://raw.githubusercontent.com/{$repo}/{$branch}";
+}
+$sync_izvor = ($useApi ? 'API (privatni repo) · ' : '')
+            . ($sha ? ('commit ' . substr($sha, 0, 7)) : ('grana ' . $branch . ' (API nedostupan)'));
+
+/** Dodaj ?ref kad se povlaci preko API-ja (contents endpoint). */
+function mmhRef(string $url, bool $useApi, string $ref): string {
+    if (!$useApi) return $url;
+    return $url . (strpos($url, '?') === false ? '?' : '&') . 'ref=' . rawurlencode($ref);
+}
 
 // --- Spisak fajlova ------------------------------------------------------
-// Spisak stoji u admin/sync-lista.php i skida se PRVI, prije svega ostalog.
-// Ranije je stajao ovdje, u sync.php, pa je prvi sync poslije dodavanja novog
-// fajla radio po starom spisku: povukao bi product.php koji trazi novi fajl,
-// a sam novi fajl ne bi. Sajt bi vratio 500 dok se sync ne pokrene drugi put.
 $listaPut = __DIR__ . '/sync-lista.php';
-$svjezaLista = fetchUrl($base . '/admin/sync-lista.php');
+$svjezaLista = fetchUrl(mmhRef($base . '/admin/sync-lista.php', $useApi, $ref));
 if ($svjezaLista !== false && strpos($svjezaLista, 'return function') !== false) {
     file_put_contents($listaPut, $svjezaLista);
     if (function_exists('opcache_invalidate')) opcache_invalidate($listaPut, true);
@@ -69,11 +92,20 @@ if (!is_file($listaPut)) {
 }
 $dajListu = require $listaPut;
 $files = $dajListu($base, $root, __DIR__);
+if ($useApi) {
+    foreach ($files as $d => $u) { $files[$d] = mmhRef($u, true, $ref); }
+}
 
 
-/** Fetch a URL using best available method */
+/** Fetch a URL using best available method. Dodaje GitHub auth kad token postoji. */
 function fetchUrl(string $url): string|false {
-    $zaglavlja = ['Cache-Control: no-cache', 'Pragma: no-cache'];
+    $tok = (string)($GLOBALS['MMH_GH_TOKEN'] ?? '');
+    $zaglavlja = ['Cache-Control: no-cache', 'Pragma: no-cache', 'User-Agent: MakeMyHome-Sync/1.0'];
+    if ($tok !== '') {
+        $zaglavlja[] = 'Authorization: Bearer ' . $tok;
+        // Sadrzaj fajla preko API-ja -> trazimo SIROVE bajtove (ne JSON).
+        if (strpos($url, '/contents/') !== false) $zaglavlja[] = 'Accept: application/vnd.github.raw';
+    }
 
     // Method 1: PHP curl extension
     if (function_exists('curl_init')) {
@@ -93,8 +125,10 @@ function fetchUrl(string $url): string|false {
     }
     // Method 2: exec curl binary (-f = fail on HTTP >= 400, ne snimaj error stranice)
     if (function_exists('exec')) {
+        $hdr = '';
+        foreach ($zaglavlja as $h) $hdr .= ' -H ' . escapeshellarg($h);
         $out = []; $ret = 0;
-        exec("curl -fsSL --max-time 30 -A 'MakeMyHome-Sync/1.0' -H 'Cache-Control: no-cache' " . escapeshellarg($url) . " 2>/dev/null", $out, $ret);
+        exec("curl -fsSL --max-time 30 -A 'MakeMyHome-Sync/1.0'" . $hdr . ' ' . escapeshellarg($url) . " 2>/dev/null", $out, $ret);
         if ($ret === 0 && !empty($out)) {
             $data = implode("\n", $out);
             if (strlen($data) > 5 && trim($data) !== '404: Not Found') return $data;
@@ -102,7 +136,7 @@ function fetchUrl(string $url): string|false {
     }
     // Method 3: file_get_contents (needs allow_url_fopen=On)
     if (ini_get('allow_url_fopen')) {
-        $ctx  = stream_context_create(['http' => ['timeout' => 30, 'header' => "Cache-Control: no-cache\r\nUser-Agent: MakeMyHome-Sync/1.0\r\n"]]);
+        $ctx  = stream_context_create(['http' => ['timeout' => 30, 'header' => implode("\r\n", $zaglavlja) . "\r\n"]]);
         $data = @file_get_contents($url, false, $ctx);
         if ($data !== false && strlen($data) > 5) return $data;
     }
@@ -132,19 +166,6 @@ foreach ($files as $dest => $url) {
         echo $isCli ? "$msg\n" : "<span style='color:#e74c3c;'>$msg</span>\n";
         $allOk = false;
     } elseif (is_file($dest) && file_get_contents($dest) === $content) {
-        // Sadrzaj je isti — fajl se NE dira.
-        //
-        // Ranije se svaki fajl upisivao pri svakom pokretanju, pa je vrijeme
-        // izmjene na disku mjerilo kad je zadnji put pokrenut sync, a ne kad
-        // se sadrzaj stvarno promijenio. sitemap.php iz tog vremena racuna
-        // <lastmod> za svaku adresu — i zato je svih 149 stranica javljalo
-        // isti datum, onaj posljednjeg deploya. Google po lastmod-u odlucuje
-        // koliko brzo ce ponovo doci; kad mu sve stranice svaki put kazu da
-        // su se promijenile, prestane da vjeruje tom podatku.
-        //
-        // Ovako vrijeme na disku znaci ono sto treba da znaci: kad se sadrzaj
-        // te stranice zaista promijenio. Uz to je sync i brzi, jer se pise
-        // samo ono sto je novo.
         $msg = "nepromijenjeno (" . round(strlen($content) / 1024, 1) . " KB)";
         echo $isCli ? "$msg\n" : "<span style='color:#7f8c8d;'>$msg</span>\n";
     } else {
@@ -173,12 +194,6 @@ if ($allOk) {
 }
 
 // --- Regeneracija statickog sitemap.xml ----------------------------------
-// Sitemap se od sada servira kao gotov STATICKI fajl (Apache ga daje za ~50 ms)
-// umjesto da ga PHP pravi pri svakom Googlebot zahtjevu (1-2,5 s -> Google
-// prijavi "Sitemap: Temporary processing error"). Da fajl ostane tacan kad
-// vlasnik doda proizvod ili se promijeni sadrzaj, regenerise se na kraju SVAKOG
-// sync-a — a sync ide i preko cron-a svakih par minuta. Upisuje se samo ako se
-// sadrzaj stvarno promijenio, pa Last-Modified fajla ostaje stabilan.
 $sitemapPhp = $root . '/sitemap.php';
 if (is_file($sitemapPhp)) {
     if (!defined('MMH_SITEMAP_LIB')) define('MMH_SITEMAP_LIB', 1);
