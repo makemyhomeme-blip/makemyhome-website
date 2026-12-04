@@ -114,7 +114,7 @@ $catH1 = [
   'bambus-paneli'    => 'Bambus Zidni Paneli u Podgorici',
   'bambus-drveni'    => 'Drveni Zidni Paneli – Bambus Obloge Podgorica',
   'bambus-tekstilni' => 'Tekstilni Zidni Paneli – Podgorica',
-  'bambus-mermerni'  => 'Mermerni Zidni Paneli – Imitacija Mermera',
+  'bambus-mermerni'  => 'Mermerni Zidni Paneli – Mermerni Dezen',
   'bambus-metalni'   => 'Metalni Zidni Paneli – Moderan Enterijer',
   'bambus-kozni'     => 'Kožni Zidni Paneli – Luksuzne Obloge',
   'classic'          => 'Classic Zidni Paneli – Klasične Obloge za Zid',
@@ -1160,7 +1160,7 @@ echo "\n</script>\n";
 <button id="scroll-top" aria-label="Nazad na vrh"><i class="fas fa-chevron-up"></i></button>
 
 <script src="js/main-v4.js?v=252e9144"></script>
-<script src="js/products.js?v=b621bc6d"></script>
+<script src="js/products.js?v=1513a070"></script>
 <script src="js/cart.js?v=25285928"></script>
 <script>
   initProductsPage();

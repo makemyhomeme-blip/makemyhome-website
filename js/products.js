@@ -773,8 +773,11 @@ async function renderProductDetail() {
   const styleMatchHtml = (product.styleMatch || []).map(s =>
     `<span class="style-badge">${_stilPrevod[s] || s}</span>`).join('');
 
-  const waIdentifier = product.sku ? `šifra: ${product.sku}` : product.name;
-  const waLink = `https://wa.me/38269105222?text=Zdravo%2C%20zanima%20me%20panel%20${encodeURIComponent(waIdentifier)}`;
+  const waIdentifier = product.sku ? `${product.name} (šifra: ${product.sku})` : product.name;
+  // Poruka se unaprijed popuni, pa kupac samo dopuni prazna polja — tako odmah
+  // stiže ozbiljan upit (koji proizvod, tip prostora, kvadratura, grad).
+  const waPoruka = `Zdravo! Zanima me: ${waIdentifier}.\n\nProstor (stan/hotel/lokal): \nKvadratura (m²): \nGrad: `;
+  const waLink = `https://wa.me/38269105222?text=${encodeURIComponent(waPoruka)}`;
 
   const karakteristikeHtml = `
       <div class="spec-item">
