@@ -34,6 +34,7 @@ return function (string $base, string $root, string $adminDir): array {
     $root . '/php/kombinacije.php' => $base . '/php/kombinacije.php',
     $root . '/php/slug-match.php' => $base . '/php/slug-match.php',
     $root . '/php/contact.php'    => $base . '/php/contact.php',
+    $root . '/php/order.php' => $base . '/php/order.php',
     $root . '/php/og-mozaik.php' => $base . '/php/og-mozaik.php',
     $root . '/php/lastmod.php' => $base . '/php/lastmod.php',
     // Brojač pregleda proizvoda — product.php ga trazi (zasticeno), pa ide medju
