@@ -251,6 +251,9 @@ if ($slajdovi) {
     // uopste ne vidi — a pregledac ju je svejedno skidao, 40 kB uzalud pri
     // svakoj posjeti. Gasi se samo slika; tamna podloga i gradient ostaju,
     // preko slajda ionako ide #hs-overlay.
+    $html = str_replace('<!-- Metricool tracker -->
+    $html = str_replace('<script>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"f3f16eeab045d55c3e7693f55ec9f70e"})});</script>
+    $html = str_replace('
     $html = str_replace('</head>',
         '  <style>#hero .hero-bg{background-image:none}</style>' . "\n" . '</head>', $html);
 
