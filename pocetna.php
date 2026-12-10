@@ -32,7 +32,7 @@ if (isset($P['products'])) $P = $P['products'];
 $_dat = mmhDatumiProizvoda($P);
 $_ts  = 0;
 foreach ($_dat as $_d) { $_t=(int)strtotime($_d); if ($_t > $_ts) $_ts = $_t; }
-mmhPosaljiVrijemeIzmjene($_ts, ['product.php','products.php','pocetna.php','index.html','css/style-v5.css','js/products.js','php/kalkulator.php','php/dimenzije.php','php/slug.php','data/products.json','data/categories.json']);
+mmhPosaljiVrijemeIzmjene($_ts, ['product.php','products.php','pocetna.php','index.html','css/style-v6.css','js/products.js','php/kalkulator.php','php/dimenzije.php','php/slug.php','data/products.json','data/categories.json']);
 
 $katImena = [
     'bambus-tekstilni' => 'Tekstilni Paneli', 'bambus-drveni' => 'Drveni Paneli',

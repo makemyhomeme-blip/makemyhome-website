@@ -106,7 +106,7 @@ function mmhSlikaZaDijeljenje(array $kandidati, string $rezerva = 'images/showca
  *
  * Sajt je crno-bijel, ali sitne oznake na karticama ("Novo", "Akcija",
  * "Najpopularniji", "Preporučujemo") nose boju da se razlikuju na prvi pogled —
- * kao ranije. Vraca CSS klasu koja u style-v5.css nosi boju; nepoznata oznaka
+ * kao ranije. Vraca CSS klasu koja u style-v6.css nosi boju; nepoznata oznaka
  * ostaje crna (osnovni .product-badge).
  */
 function mmhBadgeKlasa(string $oznaka): string

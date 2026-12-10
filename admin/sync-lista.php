@@ -86,7 +86,7 @@ return function (string $base, string $root, string $adminDir): array {
     $root . '/js/main-v4.js'    => $base . '/js/main-v4.js',
     $root . '/js/analytics-events.js' => $base . '/js/analytics-events.js',
     // CSS
-    $root . '/css/style-v5.css' => $base . '/css/style-v5.css',
+    $root . '/css/style-v6.css' => $base . '/css/style-v6.css',
     // css/fonts.css je spojen u style-v5.css — jedan blokirajuci zahtjev manje.
     // Fajl ostaje na serveru kao zaostatak, ali ga nijedna stranica ne trazi.
     // Images / favicon

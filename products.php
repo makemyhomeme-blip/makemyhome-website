@@ -167,7 +167,7 @@ foreach ($_allProds as $_p) {
     $_t = (int)strtotime($_dat[(string)($_p['id'] ?? '')] ?? '');
     if ($_t > $_ts) $_ts = $_t;
 }
-mmhPosaljiVrijemeIzmjene($_ts, ['product.php','products.php','pocetna.php','index.html','css/style-v5.css','js/products.js','php/kalkulator.php','php/dimenzije.php','php/slug.php','data/products.json','data/categories.json']);
+mmhPosaljiVrijemeIzmjene($_ts, ['product.php','products.php','pocetna.php','index.html','css/style-v6.css','js/products.js','php/kalkulator.php','php/dimenzije.php','php/slug.php','data/products.json','data/categories.json']);
 
 $ogIzbor = mmhOgMozaik($cat, $_allProds) ?? mmhSlikaZaDijeljenje($ogKandidati);
 $ogImage  = 'https://makemyhome.me/' . ltrim($ogIzbor['put'], '/');
@@ -481,7 +481,7 @@ echo "\n</script>\n";
   <link rel="stylesheet" href="fa/css/mmh-ikone.css?v=89e76a80" media="print" onload="this.media='all';this.onload=null">
   <noscript><link rel="stylesheet" href="fa/css/mmh-ikone.css?v=89e76a80"></noscript>
   <link rel="preload" href="fonts/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style-v5.css?v=9d767861">
+  <link rel="stylesheet" href="css/style-v6.css?v=9d767861">
   <style>
     @media(min-width:769px){.nav-menu{gap:0!important;flex-wrap:nowrap!important;}.nav-link{font-size:12px!important;padding:8px 5px!important;white-space:nowrap!important;}.logo{flex-shrink:0!important;}.logo-text .name,.logo-text .tagline{white-space:nowrap!important;}#desk-search-wrap{flex-shrink:0!important;margin-right:4px!important;}}
     /* ===== CATEGORY GRID ===== */
@@ -591,9 +591,9 @@ echo "\n</script>\n";
       .cat-vodici { margin-top: 16px !important; padding-bottom: 22px !important; }
       #contact-cta { padding: 42px 0 !important; }
     }
-    /* Izgled rasprodatih kartica je bio i ovdje, prepisan iz style-v5.css. Ova
+    /* Izgled rasprodatih kartica je bio i ovdje, prepisan iz style-v6.css. Ova
        kopija stoji POSLIJE glavnog fajla, pa je uvijek pobjedjivala — izmjena u
-       style-v5.css nije se vidjela bas na katalogu i kategorijama, gdje je i
+       style-v6.css nije se vidjela bas na katalogu i kategorijama, gdje je i
        najvaznija. Obrisana; pravila su sada samo na jednom mjestu. */
   @media(max-width:768px){#desk-search-wrap{display:none!important;}}
   </style>
