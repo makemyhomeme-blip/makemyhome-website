@@ -37,7 +37,7 @@ $catStari  = preg_replace('/[^a-z0-9\-]/', '', strtolower($_GET['category'] ?? $
 // napravi 301 koji vodi na 404 (Google to prijavljuje kao "redirect error").
 $catPostoje = ['bambus-paneli','bambus-drveni','bambus-tekstilni','bambus-mermerni',
                'bambus-metalni','bambus-kozni','classic','3d-letvice','akusticni-paneli',
-               'aluminijum-lajsne','spc-pod','pu-kamen','mdf','flex-stone',
+               'aluminijum-lajsne','spc-pod','pu-kamen','mdf','flex-stone','pvc-paneli',
                'akcija']; // virtuelna kategorija: svi proizvodi na popustu
 
 if ($catPretty === '' && $catStari !== '') {
