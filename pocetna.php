@@ -42,6 +42,7 @@ $katImena = [
     'aluminijum-lajsne'=> 'Aluminijum Lajsne','spc-pod'        => 'SPC Pod',
     'pu-kamen'         => 'PU Kamen',         'classic'        => 'Classic Paneli',
     'mdf'              => 'MDF Paneli',       'flex-stone'     => 'Flex Stone',
+    'pvc-paneli'       => 'PVC Paneli',
 ];
 
 // Isti izbor kao u JavaScriptu: oznaceni kao izdvojeni, najvise 6

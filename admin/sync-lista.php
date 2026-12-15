@@ -180,6 +180,7 @@ return function (string $base, string $root, string $adminDir): array {
     $adminDir . '/black-friday.php' => $base . '/admin/black-friday.php',
     $adminDir . '/flex-opisi.php'         => $base . '/admin/flex-opisi.php',
     $adminDir . '/dodaj-flex.php'         => $base . '/admin/dodaj-flex.php',
+    $adminDir . '/dodaj-pvc.php'          => $base . '/admin/dodaj-pvc.php',
     $adminDir . '/rasporedi-flex.php'     => $base . '/admin/rasporedi-flex.php',
     $adminDir . '/slika-flex.php'         => $base . '/admin/slika-flex.php',
     $adminDir . '/upload-slika.php'       => $base . '/admin/upload-slika.php',
@@ -189,6 +190,9 @@ return function (string $base, string $root, string $adminDir): array {
     $adminDir . '/upload-batch.php'       => $base . '/admin/upload-batch.php',
     $adminDir . '/sku-fix.php'            => $base . '/admin/sku-fix.php',
     $adminDir . '/pregledi.php'           => $base . '/admin/pregledi.php',
+    // ---- PVC panel slike (deploy preko sync-a) ----
+    $root . '/images/products/pvc-reljef-alpine-es.jpg' => $base . '/images/products/pvc-reljef-alpine-es.jpg',
+    $root . '/images/products/pvc-reljef-alpine-es-2.jpg' => $base . '/images/products/pvc-reljef-alpine-es-2.jpg',
     // ---- Flex Stone galerijske slike (deploy preko sync-a) ----
     $root . '/images/products/flex-ancient-wood-dark-p1.jpg' => $base . '/images/products/flex-ancient-wood-dark-p1.jpg',
     $root . '/images/products/flex-ancient-wood-khaki-73.jpg' => $base . '/images/products/flex-ancient-wood-khaki-73.jpg',

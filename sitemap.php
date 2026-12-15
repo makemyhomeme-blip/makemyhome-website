@@ -102,6 +102,7 @@ function mmhSitemapGradi(): string
         'aluminijum-lajsne' => 'Aluminijum Lajsne', 'spc-pod' => 'SPC Pod',
         'pu-kamen' => 'PU Kamen', 'classic' => 'Classic Paneli',
         'mdf' => 'MDF Paneli', 'flex-stone' => 'Flex Stone',
+    'pvc-paneli' => 'PVC Paneli',
     ];
 
     $mmhPodaci = ['data/products.json', 'data/categories.json'];

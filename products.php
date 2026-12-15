@@ -88,6 +88,7 @@ $catNames = [
   'classic'          => 'Classic Paneli',
   'mdf'              => 'MDF Paneli',
   'flex-stone'       => 'Flex Stone',
+  'pvc-paneli'       => 'PVC Paneli',
   'akcija'           => 'Akcija – Sniženja',
 ];
 
@@ -106,6 +107,7 @@ $catImages = [
   'classic'          => 'images/products/product-1784309442-679.jpg',
   'mdf'              => 'images/products/product-1775489604-493.jpg',
   'flex-stone'       => 'images/products/product-1775307391-584.jpg',
+  'pvc-paneli'       => 'images/products/pvc-reljef-alpine-es.jpg',
   'akcija'           => 'images/products/product-1785262175-466.jpg',
 ];
 
@@ -125,6 +127,7 @@ $catH1 = [
   'pu-kamen'         => 'PU Dekorativni Kamen za Zid – Imitacija Kamena',
   'mdf'              => 'MDF Kanelirani Zidni Paneli',
   'flex-stone'       => 'Flex Stone – Savitljivi Kameni Furnir',
+  'pvc-paneli'       => 'PVC Zidni Paneli – Mermerni Reljef',
   'akcija'           => 'Akcija i Sniženja – Zidni Paneli na Popustu',
 ];
 
@@ -187,6 +190,7 @@ $catDescs = [
   'classic'          => 'Classic zidni paneli 280x122cm, od 69,59 € po komadu. Jednobojne obloge u bijeloj i neutralnim tonovima, 3,42 m² po panelu. Podgorica, Crna Gora.',
   'mdf'              => 'MDF kanelirani zidni paneli — rebrasti zid od 87,99 € po komadu, 5 modela. Poručuju se po narudžbi, rok dogovorom. Showroom u Podgorici, Crna Gora.',
   'flex-stone'       => 'Flex Stone savitljivi kameni furnir od 36,79 €. Lijepi se na zid, stub ili luk — pravi kamen debljine 2 mm. Podgorica, dostava po Crnoj Gori.',
+  'pvc-paneli'       => 'PVC zidni paneli 280×122cm sa reljefnom 3D teksturom i mermernim izgledom. Vodootporni, 3,42 m² po panelu, lako se lijepe. Showroom u Podgorici, dostava po Crnoj Gori.',
   'akcija'           => 'Svi proizvodi na popustu — 3D letvice, paneli i SPC pod na sniženju do -40%. Make My Home Decor, Podgorica, dostava po Crnoj Gori.',
 ];
 $ogDesc   = $cat
