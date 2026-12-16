@@ -618,8 +618,9 @@ src="https://www.facebook.com/tr?id=1193508343328364&ev=PageView&noscript=1"
     var bh=b.offsetHeight, hh=h.offsetHeight;
     h.style.top = '0px';
     b.style.top = hh+'px';
-    document.body.style.paddingTop = '0px';
-    if(hero){ hero.style.paddingTop=(hh+bh)+'px'; hero.style.minHeight='calc(100vh - '+(hh+bh)+'px)'; }
+    // Meni + traka stoje na vrhu (ne preko slike); slika ostaje pune velicine ispod njih.
+    document.body.style.paddingTop = (hh+bh)+'px';
+    if(hero){ hero.style.paddingTop='0px'; hero.style.minHeight=''; }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fit); else fit();
   window.addEventListener('load',fit);
