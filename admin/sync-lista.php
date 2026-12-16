@@ -178,6 +178,7 @@ return function (string $base, string $root, string $adminDir): array {
     $adminDir . '/cijene.php'             => $base . '/admin/cijene.php',
     $adminDir . '/novi-opis.php'          => $base . '/admin/novi-opis.php',
     $adminDir . '/black-friday.php' => $base . '/admin/black-friday.php',
+    $adminDir . '/novogodisnji.php' => $base . '/admin/novogodisnji.php',
     $adminDir . '/flex-opisi.php'         => $base . '/admin/flex-opisi.php',
     $adminDir . '/dodaj-flex.php'         => $base . '/admin/dodaj-flex.php',
     $adminDir . '/dodaj-pvc.php'          => $base . '/admin/dodaj-pvc.php',
