@@ -599,8 +599,8 @@ src="https://www.facebook.com/tr?id=1193508343328364&ev=PageView&noscript=1"
   #akcija-traka .at-pod{font-size:14px;font-weight:600;opacity:.95;}
   #akcija-traka .at-dug{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#b0271a;font-weight:800;font-size:14px;padding:8px 16px;border-radius:100px;white-space:nowrap;}
   @media(max-width:600px){ #akcija-traka .at-pod{display:none;} #akcija-traka .at-in{gap:8px 14px;padding:10px 12px;} }
-  /* Traka FIKSNA na samom vrhu, iznad header-a (samo pocetna) */
-  #akcija-traka{position:fixed;top:0;left:0;right:0;z-index:1001;}
+  /* Meni je na vrhu, traka FIKSNA ISPOD menija (samo pocetna) */
+  #akcija-traka{position:fixed;top:75px;left:0;right:0;z-index:999;}
 </style>
 <a href="/kategorija/akcija" id="akcija-traka" aria-label="Novogodišnji popusti – svi proizvodi na popustu">
   <div class="container at-in">
@@ -610,15 +610,16 @@ src="https://www.facebook.com/tr?id=1193508343328364&ev=PageView&noscript=1"
   </div>
 </a>
 <script>
-/* Traka je fiksna na vrhu; spusti header ispod nje i podesi hero da nema praznine. Samo pocetna. */
+/* Meni je na vrhu; traka fiksna ispod menija; hero ispod obje, bez praznine. Samo pocetna. */
 (function(){
   function fit(){
     var b=document.getElementById('akcija-traka'),h=document.getElementById('header'),hero=document.getElementById('hero');
     if(!b||!h) return;
     var bh=b.offsetHeight, hh=h.offsetHeight;
-    h.style.top = bh+'px';
-    document.body.style.paddingTop = (bh+hh)+'px';
-    if(hero){ hero.style.paddingTop='0'; hero.style.minHeight='calc(100vh - '+(bh+hh)+'px)'; }
+    h.style.top = '0px';
+    b.style.top = hh+'px';
+    document.body.style.paddingTop = '0px';
+    if(hero){ hero.style.paddingTop=(hh+bh)+'px'; hero.style.minHeight='calc(100vh - '+(hh+bh)+'px)'; }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',fit); else fit();
   window.addEventListener('load',fit);
