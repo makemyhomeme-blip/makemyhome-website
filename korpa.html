@@ -46,22 +46,24 @@
 
     /* Items */
     .korpa-items{display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.06)}
-    .korpa-item{display:grid;grid-template-columns:76px 1fr auto;gap:16px;align-items:center;padding:20px 22px;border-bottom:1px solid rgba(0,0,0,0.06);transition:background .15s}
+    .korpa-item{display:grid;grid-template-columns:76px 1fr;gap:16px;align-items:start;padding:18px 20px;border-bottom:1px solid rgba(0,0,0,0.06);transition:background .15s}
     .korpa-item:last-child{border-bottom:none}
-    .korpa-item:hover{background:#ffffff}
     .ki-img{width:76px;height:76px;border-radius:10px;overflow:hidden;flex-shrink:0;background:#f0ece4}
     .ki-img img{width:100%;height:100%;object-fit:cover;display:block}
-    .ki-info{}
-    .ki-name{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:4px;line-height:1.3}
-    .ki-price{font-size:13px;color:#1a1a1a;margin-bottom:8px}
-    .ki-price-original{font-size:11px;color:#767676;text-decoration:line-through;margin-right:6px}
+    .ki-main{display:flex;flex-direction:column;gap:9px;min-width:0}
+    .ki-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .ki-name{font-size:14.5px;font-weight:600;color:#1a1a1a;line-height:1.3}
+    .ki-unit{font-size:13px;color:#666e7a}
+    .ki-unit del{color:#a0a0a0;margin-right:6px;font-size:12px}
+    .ki-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .ki-controls{display:flex;align-items:center;gap:6px}
-    .ki-qty-btn{width:40px;height:40px;border-radius:6px;border:1.5px solid rgba(0,0,0,0.4);background:transparent;color:#1a1a1a;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
-    .ki-qty-btn:hover{background:rgba(0,0,0,0.12)}
-    .ki-qty-input{width:38px;text-align:center;background:#ffffff;border:1.5px solid rgba(0,0,0,0.35);color:#1a1a1a;border-radius:6px;font-size:13px;font-weight:700;padding:4px 2px;font-family:inherit;-moz-appearance:textfield}
-    .ki-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
-    .ki-subtotal{font-size:15px;font-weight:700;color:#1a1a1a;white-space:nowrap}
-    .ki-remove{background:none;border:none;color:#8a8a8a;cursor:pointer;font-size:15px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:color .15s,background .15s}
+    .ki-qty-btn{width:38px;height:38px;border-radius:8px;border:1.5px solid rgba(0,0,0,0.35);background:transparent;color:#1a1a1a;font-size:17px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;flex-shrink:0}
+    .ki-qty-btn:hover{background:rgba(0,0,0,0.10)}
+    .ki-qty-input{width:44px;height:38px;text-align:center;background:#fff;border:1.5px solid rgba(0,0,0,0.30);color:#1a1a1a;border-radius:8px;font-size:15px;font-weight:700;padding:0;font-family:inherit;-moz-appearance:textfield}
+    .ki-qty-input::-webkit-outer-spin-button,.ki-qty-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    .ki-subtotal{font-size:13px;color:#8a8f98;white-space:nowrap;text-align:right}
+    .ki-subtotal b{font-size:16px;font-weight:800;color:#1a1a1a;margin-left:5px}
+    .ki-remove{background:none;border:none;color:#b0b0b0;cursor:pointer;font-size:16px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:8px;transition:color .15s,background .15s;flex-shrink:0;margin:-3px -4px 0 0}
     .ki-remove:hover{color:#c0392b;background:rgba(192,57,43,0.08)}
 
     /* Summary */
@@ -87,7 +89,7 @@
     .korpa-empty p{color:#666e7a;font-size:15px;margin-bottom:28px}
 
     @media(max-width:900px){.korpa-grid{grid-template-columns:1fr}.korpa-summary{position:static}}
-    @media(max-width:560px){.korpa-item{grid-template-columns:60px 1fr auto}.ki-img{width:60px;height:60px}}
+    @media(max-width:560px){.korpa-item{grid-template-columns:62px 1fr;padding:16px 14px}.ki-img{width:62px;height:62px}.ki-subtotal{font-size:12px}.ki-subtotal b{font-size:15px}}
   </style>
   <style id="nav-fix">
   @media(min-width:769px){.header-inner{flex-wrap:nowrap!important;}.logo{flex-shrink:0!important;margin-right:20px!important;}.logo-img{height:44px!important;}.logo-text .name{white-space:nowrap!important;font-size:16px!important;}.logo-text .tagline{white-space:nowrap!important;font-size:9px!important;}.nav-menu{gap:0!important;flex-wrap:nowrap!important;flex-shrink:1!important;margin-left:auto!important;}.nav-link{white-space:nowrap!important;font-size:12px!important;padding:8px 5px!important;}.nav-link.nav-cta{padding:7px 14px!important;margin-left:4px!important;}#desk-search-wrap{flex-shrink:0!important;margin-right:4px!important;}}
@@ -358,29 +360,28 @@ function renderKorpa() {
   document.getElementById('ks-subtotal').textContent = total.toFixed(2).replace('.', ',') + ' €';
   document.getElementById('ks-total').textContent = total.toFixed(2).replace('.', ',') + ' €';
 
+  const fmt = n => (n||0).toFixed(2).replace('.', ',');
   document.getElementById('korpa-items').innerHTML = cart.map(item => `
     <div class="korpa-item" id="ki-${item.id}">
       <div class="ki-img">
         ${item.image ? `<img src="${item.image}" alt="${item.name}" onerror="this.parentElement.innerHTML='<i class=fas fa-image style=color:#444;font-size:22px;display:flex;height:100%;align-items:center;justify-content:center;></i>'">` : ''}
       </div>
-      <div class="ki-info">
-        <div class="ki-name">${item.name}</div>
-        <div class="ki-price">
-          ${item.discount > 0 ? `<span class="ki-price-original">${item.originalPrice.toFixed(2)} €</span>` : ''}
-          ${item.price.toFixed(2)} € / ${item.unit || 'kom'}
+      <div class="ki-main">
+        <div class="ki-top">
+          <div class="ki-name">${item.name}</div>
+          <button class="ki-remove" onclick="kiRemove(${item.id})" title="Ukloni"><i class="fas fa-xmark"></i></button>
         </div>
-        <div class="ki-controls">
-          <button class="ki-qty-btn" onclick="kiQty(${item.id},-1)">−</button>
-          <input class="ki-qty-input" type="number" value="${item.qty}" min="1" max="99"
-            onchange="kiSet(${item.id},this.value)">
-          <button class="ki-qty-btn" onclick="kiQty(${item.id},1)">+</button>
+        <div class="ki-unit">
+          ${item.discount > 0 ? `<del>${fmt(item.originalPrice)} €</del>` : ''}${fmt(item.price)} € / ${item.unit || 'kom'}
         </div>
-      </div>
-      <div class="ki-right">
-        <div class="ki-subtotal">${(item.price * item.qty).toFixed(2)} €</div>
-        <button class="ki-remove" onclick="kiRemove(${item.id})" title="Ukloni">
-          <i class="fas fa-xmark"></i>
-        </button>
+        <div class="ki-bottom">
+          <div class="ki-controls">
+            <button class="ki-qty-btn" onclick="kiQty(${item.id},-1)" aria-label="Manje">−</button>
+            <input class="ki-qty-input" type="number" value="${item.qty}" min="1" max="99" onchange="kiSet(${item.id},this.value)" aria-label="Količina">
+            <button class="ki-qty-btn" onclick="kiQty(${item.id},1)" aria-label="Više">+</button>
+          </div>
+          <div class="ki-subtotal">${item.qty} ${item.unit || 'kom'} &times; ${fmt(item.price)} € =<b>${fmt(item.price * item.qty)} €</b></div>
+        </div>
       </div>
     </div>
   `).join('');
