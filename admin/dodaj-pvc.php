@@ -1,64 +1,58 @@
 <?php
 /**
- * Dopuna teksta proizvoda u data/products.json (jednokratno, po SKU).
- * Trenutno: Caffe Oak (SKU MW318, bambus-drveni) — dodaje opis, karakteristike,
- * idealFor, styleMatch, highlight (kalkulator radi iz dimenzije u karakteristikama).
- * Cijenu, kategoriju, sliku i popust NE dira. Backup. ?dry=1 za pregled. Token.
+ * Jednokratno: zamjena glavne slike proizvoda POLIURETANSKI KAMEN BIJELI (id 147).
+ * Stara slika je bila fizicki zarotirana (bocno). Vlasnik je poslao ispravnu uspravnu
+ * fotku; obradjena (auto-orient + web velicina 1050x1400) i stavljena u git.
+ * Ova skripta povlaci novu verziju sa GitHub raw-a i upisuje je na server, sa backupom.
+ * Slika NIJE u sync-listi (vlasnikova je), zato se mijenja ovako jednokratno. Token.
  */
 $token = (string) ($_GET['token'] ?? '');
 if (!hash_equals('448c734d4aae2d7e5c37ae94b728f6fc6355d8ba', $token)) { http_response_code(403); die('403'); }
 header('Content-Type: text/plain; charset=utf-8');
 $dry = isset($_GET['dry']);
 
-$root = dirname(__DIR__);
-$putP = $root . '/data/products.json';
-$P = json_decode(@file_get_contents($putP), true);
-if (!is_array($P)) { die('GRESKA: products.json'); }
-$wrapP = isset($P['products']);
-$flat = $wrapP ? $P['products'] : $P;
+$root   = dirname(__DIR__);
+$rel    = 'images/products/product-1781092888-422.jpg';
+$dest   = $root . '/' . $rel;
+$rawUrl = 'https://raw.githubusercontent.com/makemyhomeme-blip/makemyhome-website/'
+        . 'claude/build-product-website-6CvHG/' . $rel;
 
-$CILJ_SKU = 'MW318';
+echo "Cilj: $dest\n";
+echo "Izvor (GitHub raw): $rawUrl\n\n";
 
-$opis = "Caffe Oak je topla kafeno-smeđa hrastova nijansa sa izraženom, prirodnom drvenom šarom — onakvom kakvu ima pravi hrast, sa jasnim godovima i mekim prelazima tonova.\r\n\r\nTamniji, kafeni podton daje zidu toplinu i karakter, a da ne zatvara prostor. Odlično se slaže sa svijetlim namještajem, bijelom stolarijom i zlatnim ili mesinganim detaljima — tada izgleda skupo i dovršeno.\r\n\r\nNajviše ga stavljamo u dnevne sobe, spavaće (iza kreveta) i na TV zidove, ali jednako dobro radi u kafićima, restoranima, recepcijama i hotelskim sobama gdje se traži topao, prirodan izgled.\r\n\r\n280×122 cm po panelu, pokriva 3,42 m². Za zid 3×2,6 m treba 3 panela. Lijepi se silikonom, siječe se skalpelom — bez podkonstrukcije i bez majstora.";
+$ctx = stream_context_create(['http' => ['timeout' => 60, 'header' => "User-Agent: mmh-img-sync\r\n"]]);
+$novo = @file_get_contents($rawUrl, false, $ctx);
+if ($novo === false || strlen($novo) < 1000) {
+    if (function_exists('curl_init')) {
+        $ch = curl_init($rawUrl);
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_FOLLOWLOCATION=>true,
+            CURLOPT_TIMEOUT=>60, CURLOPT_USERAGENT=>'mmh-img-sync']);
+        $novo = curl_exec($ch);
+        curl_close($ch);
+    }
+}
+if ($novo === false || strlen($novo) < 1000) { die("GRESKA: ne mogu da povucem sliku sa GitHuba\n"); }
+echo 'Nova slika: ' . strlen($novo) . " bajtova\n";
+if (substr($novo, 0, 2) !== "\xFF\xD8") { die("GRESKA: povuceni fajl nije JPEG\n"); }
 
-$polja = [
-    'highlight'  => 'Topla kafeno-smeđa hrastova nijansa',
-    'description'=> $opis,
-    'features'   => [
-        'Dimenzije: 280×122cm (3.42 m² po komadu)',
-        'Debljina: 5mm',
-        'Boja: topla kafeno-smeđa – hrastovi tonovi',
-        'Šara: izražene drvene linije – karakteristična hrastova tekstura',
-        'Površinska UV zaštita – ne blijedi na suncu',
-        'Montaža: lijepi se silikonom, siječe se skalpelom',
-        'Pogodan za zidove i plafone – dnevne sobe, spavaće sobe, kafići, restorani, hoteli, uredi',
-        'Vodootporan – ne nabrekne i ne deformiše se od vode',
-        'Otporan na buđ i vlagu – idealan za kupatila i vlažne prostorije',
-        'Vatrootporan (klasa B1) – usporava širenje plamena',
-        'Otporan na prljavštinu – lako se čisti vlažnom krpom',
-        'Šifra: MW318',
-    ],
-    'idealFor'   => ['Dnevna soba', 'Spavaća soba', 'Hodnik', 'Restoran', 'Recepcija', 'Trpezarija', 'Apartman', 'Hotel'],
-    'styleMatch' => ['Prirodni', 'Moderni', 'Skandinavski', 'Rustikalni'],
-];
+$staraVel = is_file($dest) ? filesize($dest) : 0;
+echo "Stara slika na serveru: $staraVel bajtova\n";
+$dim = @getimagesizefromstring($novo);
+echo 'Dimenzije nove: ' . ($dim ? "{$dim[0]}x{$dim[1]}" : '?') . "\n\n";
 
-$found = -1;
-foreach ($flat as $i => $p) {
-    if (strtoupper(trim((string)($p['sku'] ?? ''))) === $CILJ_SKU) { $found = $i; break; }
+if ($dry) { die("[dry-run] ne upisujem.\n"); }
+
+if (is_file($dest)) {
+    $bak = $dest . '.bak-' . date('YmdHis');
+    @copy($dest, $bak);
+    echo 'Backup stare: ' . basename($bak) . "\n";
 }
 
-echo $dry ? "=== PREGLED (dry-run) ===\n" : "=== UPIS ===\n";
-if ($found < 0) { echo "GRESKA: nema proizvoda sa SKU $CILJ_SKU.\n"; exit; }
-echo "Nadjen: ID " . ($flat[$found]['id'] ?? '?') . "  ime: " . ($flat[$found]['name'] ?? '') . "  kat: " . ($flat[$found]['category'] ?? '') . "\n";
-echo "Cijena/slika/popust (NE diram): " . ($flat[$found]['price'] ?? '') . " / " . ($flat[$found]['image'] ?? '') . " / " . ($flat[$found]['discount'] ?? 0) . "%\n";
-echo "Opis: " . mb_strlen($opis) . " znakova | karakteristika: " . count($polja['features']) . " | kalkulator: " . $polja['features'][0] . "\n";
+$tmp = $dest . '.tmp-' . getmypid();
+if (file_put_contents($tmp, $novo) === false) { die("GRESKA: upis nije uspio\n"); }
+if (!rename($tmp, $dest)) { @unlink($tmp); die("GRESKA: rename nije uspio\n"); }
+@chmod($dest, 0644);
 
-if ($dry) { echo "\n(dry-run gotov)\n"; exit; }
-
-@copy($putP, $putP . '.bak-caffe-' . date('YmdHis'));
-foreach ($polja as $k => $v) $flat[$found][$k] = $v;
-if ($wrapP) $P['products'] = $flat; else $P = $flat;
-$json = json_encode($P, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-echo (@file_put_contents($putP . '.tmp', $json, LOCK_EX) !== false && @rename($putP . '.tmp', $putP))
-    ? "products.json: UPISANO\n" : "products.json: GRESKA\n";
-echo "\nGotovo.\n";
+clearstatcache();
+echo 'OK: upisano ' . filesize($dest) . " bajtova u $rel\n";
+echo "Gotovo.\n";
