@@ -1,86 +1,82 @@
 <?php
 /**
  * Jednokratno (id 147 POLIURETANSKI KAMEN BIJELI):
- *  1) povlaci novu glavnu sliku (showroom, uspravno) sa GitHub raw-a -> server,
- *     pod NOVIM imenom (pu-bijeli-glavna.jpg) da razbije browser-kes stare putanje;
- *  2) u products.json: postavlja image na novu sliku i uklanja zarotiranu kopiju
- *     iz galerije (gallery-147-1797681321-485.jpg). Backup i products.json i slike.
- * products.json NIJE u sync-listi, pa ga mijenjamo ovdje. ?dry=1 za pregled. Token.
+ * Vraca STARU glavnu sliku (snimak jednog komada / uzorak kamena, 720x900) koja je
+ * nestala kad je showroom postao glavna. Cita je iz backupa
+ * product-1781092888-422.jpg.bak-* (najstariji/720x900 = original), kopira je pod
+ * novim imenom pu-bijeli-komad.jpg i (uz ?go=1) dodaje u galeriju proizvoda 147
+ * odmah iza glavne. Backup products.json. Bez ?go samo stage + izvjestaj. Token.
  */
 $token = (string) ($_GET['token'] ?? '');
 if (!hash_equals('448c734d4aae2d7e5c37ae94b728f6fc6355d8ba', $token)) { http_response_code(403); die('403'); }
 header('Content-Type: text/plain; charset=utf-8');
-$dry = isset($_GET['dry']);
+$go = isset($_GET['go']);
 
 $root = dirname(__DIR__);
-$rawBase = 'https://raw.githubusercontent.com/makemyhomeme-blip/makemyhome-website/'
-         . 'claude/build-product-website-6CvHG/';
+$dirImg = $root . '/images/products';
+$noviRel = 'images/products/pu-bijeli-komad.jpg';
+$noviAbs = $root . '/' . $noviRel;
 
-$novaSlika   = 'images/products/pu-bijeli-glavna.jpg';         // nova glavna
-$izbaciIzGal = 'images/products/gallery-147-1797681321-485.jpg'; // zarotirana kopija (ukloni)
-
-function povuci($url) {
-    $ctx = stream_context_create(['http' => ['timeout' => 60, 'header' => "User-Agent: mmh-img-sync\r\n"]]);
-    $d = @file_get_contents($url, false, $ctx);
-    if (($d === false || strlen($d) < 1000) && function_exists('curl_init')) {
-        $ch = curl_init($url);
-        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER=>true, CURLOPT_FOLLOWLOCATION=>true,
-            CURLOPT_TIMEOUT=>60, CURLOPT_USERAGENT=>'mmh-img-sync']);
-        $d = curl_exec($ch); curl_close($ch);
-    }
-    return $d;
+/* --- nadji backup originalne glavne --- */
+echo "=== backupovi product-1781092888-422.jpg ===\n";
+$kand = glob($dirImg . '/product-1781092888-422.jpg.bak-*');
+sort($kand); // najstariji prvi
+$izbor = null;
+foreach ($kand as $f) {
+    $d = @getimagesize($f);
+    $dim = $d ? "{$d[0]}x{$d[1]}" : '?';
+    $sz = filesize($f);
+    echo "  " . basename($f) . "  $dim  {$sz}b\n";
+    // original uzorak = 720x900
+    if ($izbor === null && $d && $d[0] == 720 && $d[1] == 900) $izbor = $f;
 }
-
-/* --- 1) povuci novu sliku --- */
-echo "=== slika: $novaSlika ===\n";
-$dest = $root . '/' . $novaSlika;
-$novo = povuci($rawBase . $novaSlika);
-if ($novo === false || strlen($novo) < 1000 || substr($novo,0,2) !== "\xFF\xD8") { die("GRESKA: ne mogu povuci novu sliku\n"); }
-$dim = @getimagesizefromstring($novo);
-echo '  Nova: ' . strlen($novo) . 'b  ' . ($dim ? "{$dim[0]}x{$dim[1]}" : '?') . "\n";
-if (!$dry) {
-    if (!is_dir(dirname($dest))) @mkdir(dirname($dest), 0755, true);
-    $tmp = $dest . '.tmp-' . getmypid();
-    if (file_put_contents($tmp, $novo) === false || !rename($tmp, $dest)) { @unlink($tmp); die("  GRESKA: upis slike\n"); }
-    @chmod($dest, 0644);
-    echo "  OK slika upisana\n";
+if ($izbor === null && $kand) {
+    // fallback: najmanji fajl (najvjerovatnije original, prije nego sto je prepisan showroomom)
+    usort($kand, fn($a,$b)=>filesize($a)-filesize($b));
+    $izbor = $kand[0];
 }
+if ($izbor === null) { die("\nGRESKA: nema backupa originalne slike.\n"); }
+echo "\nIzabran original: " . basename($izbor) . "\n";
 
-/* --- 2) products.json --- */
+/* --- stage: kopiraj pod novo ime --- */
+if (!is_file($noviAbs)) {
+    if (!@copy($izbor, $noviAbs)) { die("GRESKA: kopija nije uspjela\n"); }
+    @chmod($noviAbs, 0644);
+    echo "Kopirano u: $noviRel\n";
+} else {
+    echo "Vec postoji: $noviRel\n";
+}
+$dn = @getimagesize($noviAbs);
+echo "Provjeri sliku: https://makemyhome.me/$noviRel  (" . ($dn ? "{$dn[0]}x{$dn[1]}" : '?') . ")\n";
+
+/* --- products.json: dodaj u galeriju iza glavne --- */
 echo "\n=== products.json (id 147) ===\n";
 $putP = $root . '/data/products.json';
-$raw = @file_get_contents($putP);
-$P = json_decode($raw, true);
-if (!is_array($P)) { die("GRESKA: products.json nije validan\n"); }
-$wrap = isset($P['products']);
-$arr  = $wrap ? $P['products'] : $P;
+$P = json_decode(@file_get_contents($putP), true);
+if (!is_array($P)) { die("GRESKA: products.json\n"); }
+$wrap = isset($P['products']); $arr = $wrap ? $P['products'] : $P;
+$i = -1; foreach ($arr as $k=>$p){ if ((int)($p['id']??0)===147){ $i=$k; break; } }
+if ($i < 0) { die("GRESKA: nema id 147\n"); }
 
-$i = -1;
-foreach ($arr as $k => $p) { if ((int)($p['id'] ?? 0) === 147) { $i = $k; break; } }
-if ($i < 0) { die("GRESKA: nema proizvoda id 147\n"); }
-
-echo "  Stara image: " . ($arr[$i]['image'] ?? '') . "\n";
 $gal = array_values($arr[$i]['gallery'] ?? []);
-echo "  Galerija prije: " . count($gal) . " slika\n";
+$vecIma = in_array($noviRel, $gal, true);
+echo "  Glavna: " . ($arr[$i]['image'] ?? '') . "\n";
+echo "  Galerija sada: " . count($gal) . " slika" . ($vecIma ? " (komad vec u galeriji)" : "") . "\n";
 
-// postavi novu glavnu
-$arr[$i]['image'] = $novaSlika;
-// ukloni zarotiranu kopiju iz galerije (ako je ima)
-$novaGal = array_values(array_filter($gal, fn($g) => trim((string)$g) !== $izbaciIzGal));
-$arr[$i]['gallery'] = $novaGal;
+if (!$go) { die("\n[pregled] Dodajem u galeriju tek uz &go=1.\n"); }
 
-echo "  Nova image: $novaSlika\n";
-echo "  Galerija poslije: " . count($novaGal) . " slika" . (count($novaGal) < count($gal) ? "  (uklonjena zarotirana kopija)" : "  (nije nadjena za uklanjanje)") . "\n";
-
-if ($dry) { die("\n[dry-run] ne upisujem products.json\n"); }
-
-if ($wrap) { $P['products'] = $arr; } else { $P = $arr; }
-$out = json_encode($P, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
-if ($out === false) { die("GRESKA: json_encode\n"); }
-
-@copy($putP, $putP . '.bak-' . date('YmdHis'));
-$tmp = $putP . '.tmp-' . getmypid();
-if (file_put_contents($tmp, $out) === false || !rename($tmp, $putP)) { @unlink($tmp); die("GRESKA: upis products.json\n"); }
-@chmod($putP, 0644);
-echo "  OK products.json upisan (" . strlen($out) . "b)\n";
+if (!$vecIma) {
+    array_unshift($gal, $noviRel); // na pocetak galerije (odmah iza glavne)
+    $arr[$i]['gallery'] = $gal;
+    if ($wrap) $P['products'] = $arr; else $P = $arr;
+    $out = json_encode($P, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT);
+    if ($out === false) { die("GRESKA: json_encode\n"); }
+    @copy($putP, $putP . '.bak-' . date('YmdHis'));
+    $tmp = $putP . '.tmp-' . getmypid();
+    if (file_put_contents($tmp,$out)===false || !rename($tmp,$putP)) { @unlink($tmp); die("GRESKA: upis\n"); }
+    @chmod($putP, 0644);
+    echo "  OK: komad dodat u galeriju (sada " . count($gal) . " slika)\n";
+} else {
+    echo "  Nista: vec je u galeriji\n";
+}
 echo "\nGotovo.\n";
