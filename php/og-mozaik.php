@@ -63,7 +63,7 @@ function mmhOgMozaik(string $kategorija, array $proizvodi): ?array
         // kljuc, nego jedan od pet podtipova. Bez ovoga bi bas ta kategorija —
         // sa najvise dezena — jedina ostala bez mozaika. Uzima se po jedan
         // dezen iz svakog podtipa, da se u pregledu vidi cio raspon.
-        $podtipovi = ['bambus-drveni','bambus-tekstilni','bambus-mermerni','bambus-kozni','bambus-metalni'];
+        $podtipovi = ['bambus-drveni','bambus-tekstilni','bambus-mermerni','bambus-kozni','bambus-metalni','classic'];
         if ($kategorija === 'bambus-paneli') {
             foreach ([1, 2] as $krug) {          // prvi krug: po jedan iz svakog podtipa
                 $uzeto = [];
